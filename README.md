@@ -83,6 +83,24 @@ Add-WindowsFeature RSAT-ADDS-Tools
 ``` powershell
 Install-WindowsFeature RPC-over-HTTP-proxy, RSAT-Clustering, RSAT-Clustering-CmdInterface, RSAT-Clustering-Mgmt, RSAT-Clustering-PowerShell, Web-Mgmt-Console, WAS-Process-Model, Web-Asp-Net45, Web-Basic-Auth, Web-Client-Auth, Web-Digest-Auth, Web-Dir-Browsing, Web-Dyn-Compression, Web-Http-Errors, Web-Http-Logging, Web-Http-Redirect, Web-Http-Tracing, Web-ISAPI-Ext, Web-ISAPI-Filter, Web-Lgcy-Mgmt-Console, Web-Metabase, Web-Mgmt-Console, Web-Mgmt-Service, Web-Net-Ext45, Web-Request-Monitor, Web-Server, Web-Stat-Compression, Web-Static-Content, Web-Windows-Auth, Web-WMI, Windows-Identity-Foundation, NET-WCF-HTTP-Activation45
 ```
-> Installe tous les rôles et fonctionnalités nécessaires pour déployer un serveur Exchange sur Windows Server.
 
 ---
+
+## Cours 2
+
+### 1. Preparer Active Directory and domains pour Exchange Server
+
+```cmd
+:: 1. Monter l'image ISO d'Exchange Server (clic droit sur l'ISO > Mount ISO)
+:: Remplacez 'D:' par la lettre attribuée à votre lecteur
+D:
+
+:: 2. Préparation du schéma Active Directory
+Setup.exe /IAcceptExchangeServerLicenseTerms_DiagnosticDataOff /PrepareSchema
+
+:: 3. Préparation de l'organisation Active Directory et de la forêt
+Setup.exe /IAcceptExchangeServerLicenseTerms_DiagnosticDataOff /PrepareAD /OrganizationName:"Shinedown"
+
+:: 4. Installation du rôle Mailbox
+Setup.exe /mode:Install /role:Mailbox /IAcceptExchangeServerLicenseTerms_DiagnosticDataOff /restart
+```
