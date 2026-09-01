@@ -91,6 +91,7 @@ Install-WindowsFeature RPC-over-HTTP-proxy, RSAT-Clustering, RSAT-Clustering-Cmd
 ### 1. Preparer Active Directory and domains pour Exchange Server
 
 1. Monter l'image ISO d'Exchange Server (clic droit sur l'ISO > Mount ISO)
+2. Ouvrez l'invite de commande (CTRL + R > cmd)
 ```cmd
 D:
 ```
