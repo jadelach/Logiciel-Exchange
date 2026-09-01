@@ -90,17 +90,23 @@ Install-WindowsFeature RPC-over-HTTP-proxy, RSAT-Clustering, RSAT-Clustering-Cmd
 
 ### 1. Preparer Active Directory and domains pour Exchange Server
 
+1. Monter l'image ISO d'Exchange Server (clic droit sur l'ISO > Mount ISO)
 ```cmd
-:: 1. Monter l'image ISO d'Exchange Server (clic droit sur l'ISO > Mount ISO)
-:: Remplacez 'D:' par la lettre attribuée à votre lecteur
 D:
+```
+>Remplacez 'D:' par la lettre attribuée à votre lecteur
 
-:: 2. Préparation du schéma Active Directory
+2. Préparation du schéma Active Directory
+```cmd
 Setup.exe /IAcceptExchangeServerLicenseTerms_DiagnosticDataOff /PrepareSchema
+```
 
-:: 3. Préparation de l'organisation Active Directory et de la forêt
+3. Préparation de l'organisation Active Directory et de la forêt
+```cmd
 Setup.exe /IAcceptExchangeServerLicenseTerms_DiagnosticDataOff /PrepareAD /OrganizationName:"Shinedown"
+```
 
-:: 4. Installation du rôle Mailbox
+4. Installation du rôle Mailbox
+```cmd
 Setup.exe /mode:Install /role:Mailbox /IAcceptExchangeServerLicenseTerms_DiagnosticDataOff /restart
 ```
