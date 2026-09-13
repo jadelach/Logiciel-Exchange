@@ -86,28 +86,129 @@ Install-WindowsFeature RPC-over-HTTP-proxy, RSAT-Clustering, RSAT-Clustering-Cmd
 
 ---
 
+### 6. Installer Office sur winClient**
+
+1. Rendez-vous sur le site de [Microsoft Office 365](https://www.microsoft.com/fr-fr/microsoft-365/download-office).
+2. Installez le logiciel.
+3. Connectez-vous avec vos identifiants.
+
+
+Sur WinEX: dans Edge:
+https://winex/ecp
+Ajouter un CNAME dans votre serveur DNS qui va pointer vers le serveur Exchange nommé mail.
+Essayer maintenant: https://mail.sd5.com
+
+Sur votre serveur DNS (généralement votre contrôleur de domaine ou le rôle DNS), ouvrez le gestionnaire DNS Manager.
+
+Déroulez votre zone de recherche directe (ex: sd5.com).
+
+Faites un clic droit sur la zone et choisissez Nouvel alias (CNAME)... (New Alias).
+
+Remplissez les champs :
+
+Nom de l'alias (Alias name) : mail
+
+Nom de domaine complet (FQDN) de l'hôte cible : Entrez le nom de votre serveur Exchange (ex: WinEX.SD6.com ou le nom d'hôte complet de votre machine Exchange).
+
+https://www.petenetlive.com/KB/Article/0000862
+probleme: To use Microsoft Outlook Web App, browser settings must allow scripts to run. For information about how to allow scripts, consult the Help for your browser. If your browser doesn’t support scripts, you can download Microsoft Internet Explorer for access to Outlook Web App.
 ## Cours 2
 
-### 1. Preparer Active Directory and domains pour Exchange Server
+### 1. Préparer Active Directory et les domaines pour Exchange Server
 
-1. Monter l'image ISO d'Exchange Server (clic droit sur l'ISO > Mount ISO)
-2. Ouvrez l'invite de commande (CTRL + R > cmd)
+1. Monte l'image ISO d'Exchange Server (clic droit sur l'ISO > *Mount*).
+2. Ouvre l'invite de commande (`CTRL + R` > `cmd`) :
 ```cmd
 D:
 ```
->Remplacez 'D:' par la lettre attribuée à votre lecteur
+> Remplace « D: » par la lettre attribuée à ton lecteur.
 
-2. Préparation du schéma Active Directory
+3. Prépare le schéma Active Directory :
 ```cmd
 Setup.exe /IAcceptExchangeServerLicenseTerms_DiagnosticDataOff /PrepareSchema
 ```
 
-3. Préparation de l'organisation Active Directory et de la forêt
+4. Prépare l'organisation Active Directory et la forêt :
 ```cmd
 Setup.exe /IAcceptExchangeServerLicenseTerms_DiagnosticDataOff /PrepareAD /OrganizationName:"Shinedown"
 ```
 
-4. Installation du rôle Mailbox
+5. Installe le rôle *Mailbox* :
 ```cmd
 Setup.exe /mode:Install /role:Mailbox /IAcceptExchangeServerLicenseTerms_DiagnosticDataOff /restart
 ```
+
+**Je ne me fie jamais uniquement au message « Setup completed successfully ».** 
+Comment prouver qu'une installation Exchange est réellement saine et opérationnelle ?
+
+* **Vérifier l'Observateur d'événements (Event Viewer) :** `Windows + R`, puis tape `eventvwr.msc`. 
+  * *Journaux Windows > Application :* C'est ici que se trouvent la majorité des événements Exchange.
+  * *Journaux des applications et des services > MSExchange Management :* Contient les détails des exécutions de commandes.
+* **Vérifier le fichier `ExchangeSetup.log` :** Situé dans `C:\ExchangeSetupLogs\ExchangeSetup.log`.
+* **Vérifier l'état des services Exchange :** Je m'assure qu'ils fonctionnent (en sachant que certains sont arrêtés par défaut et que c'est tout à fait normal) :
+  * *IMAP4 et IMAP4 Backend*
+  * *POP3 et POP3 Backend*
+  Ces services sont arrêtés par défaut car ce sont des protocoles de messagerie hérités qui ne sont pas nécessaires au fonctionnement normal d'Exchange.
+  * *Extension for Windows Server Backup :* Utilisé seulement lorsqu'on effectue des sauvegardes Exchange compatibles avec Windows Server Backup.
+
+---
+
+### 2. Installer les dernières CU (Cumulative Updates)
+
+1. Je vérifie la version actuelle dans l'**Exchange Management Shell** :
+   ```powershell
+   Get-ExchangeServer | Format-List Name,AdminDisplayVersion
+   ```
+2. Je télécharge la dernière CU.
+3. Je monte l'ISO et lance la mise à niveau :
+   ```powershell
+   Mount-DiskImage Exchange2019-x64-CU15.iso
+   Install-WindowsFeature NET-WCF-Pipe-Activation45
+   F:\Setup.exe /Mode:Upgrade /IAcceptExchangeServerLicenseTerms_DiagnosticDataoff
+   Restart-Computer
+   ```
+4. Je vérifie à nouveau l'Observateur d'événements et le fichier `ExchangeSetup.log`.
+
+---
+
+### 3. Durcissement réseau et Dual Home (Multirésidence)
+
+Lorsque j'utilise Exchange en *Dual Home* (avec deux cartes réseaux), le problème ne vient pas d'IPv6 en soi, mais d'un routage IPv4/IPv6 mal maîtrisé. 
+
+Sur la carte **« Internet »**, je désactive les éléments suivants pour isoler hermétiquement l'interface publique des protocoles de partage et de découverte internes :
+* *Client for Microsoft Networks*
+* *File and Printer Sharing for Microsoft Networks*
+* *LMHosts lookup*
+* *NetBIOS over TCP/IP*
+* *Register this connection's addresses in DNS* (dans les propriétés TCP/IPv4 de la carte réseau).
+
+Pour désactiver ces derniers sous Windows Server :
+1. Dans la liste des protocoles, je double-clique sur **Protocole Internet version 4 (TCP/IPv4)** puis sur **Avancé**.
+2. **Pour NetBIOS :** Je vais dans l'onglet **WINS** et je coche **Désactiver NetBIOS sur TCP/IP**.
+3. **Pour l'enregistrement DNS :** Je vais dans l'onglet **DNS** et je décoche **Enregistrer les adresses de cette connexion dans le DNS**.
+
+---
+
+### 4. Commandes utiles (Exchange Management Shell)
+
+Pour lister les informations essentielles sur tous les serveurs Microsoft Exchange de mon organisation :
+```powershell
+Get-ExchangeServer | FT Name, ServerRole, admindisplayversion, edition -auto
+```
+
+---
+
+### 5. Résolution du problème d'accès Web et CNAME
+
+Lorsque j'essaie d'accéder à `https://winex/ecp`, je peux rencontrer le problème suivant :
+
+> *To use Microsoft Outlook Web App, browser settings must allow scripts to run. For information about how to allow scripts, consult the Help for your browser. If your browser doesn’t support scripts, you can download Microsoft Internet Explorer for access to Outlook Web App.* ([Solution sur PeteNetLive](https://www.petenetlive.com/KB/Article/0000862))
+
+Utiliser un nom propre :
+1. Sur mon serveur DNS, j'ouvre le gestionnaire **DNS Manager**.
+2. Je déroule ma zone de recherche directe (`sd6.com`).
+3. Je fais un clic droit sur la zone et je choisis **Nouvel alias (CNAME)...**.
+4. Je configure l'alias :
+   * **Nom de l'alias :** `mail`
+   * **Nom de domaine complet (FQDN) de l'hôte cible :** Je pointe vers le nom de mon serveur Exchange (`WinEX.sd6.com`).
+5. J'essaie ensuite d'accéder à l'adresse : `https://mail.sd5.com/ecp` (ou `/owa`).
