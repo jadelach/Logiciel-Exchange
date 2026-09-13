@@ -184,6 +184,7 @@ Sur la carte **« Internet »**, je désactive les éléments suivants pour isol
 
 Pour désactiver ces derniers sous Windows Server :
 1. Dans la liste des protocoles, je double-clique sur **Protocole Internet version 4 (TCP/IPv4)** puis sur **Avancé**.
+2. **Pour LMHosts lookup**: Je vais dans l'onglet **WINS** et je décoche **Activer la recherche LMHOSTS** (Enable LMHOSTS lookup).
 2. **Pour NetBIOS :** Je vais dans l'onglet **WINS** et je coche **Désactiver NetBIOS sur TCP/IP**.
 3. **Pour l'enregistrement DNS :** Je vais dans l'onglet **DNS** et je décoche **Enregistrer les adresses de cette connexion dans le DNS**.
 
@@ -212,3 +213,4 @@ Utiliser un nom propre :
    * **Nom de l'alias :** `mail`
    * **Nom de domaine complet (FQDN) de l'hôte cible :** Je pointe vers le nom de mon serveur Exchange (`WinEX.sd6.com`).
 5. J'essaie ensuite d'accéder à l'adresse : `https://mail.sd5.com/ecp` (ou `/owa`).
+6. Créer un MX record dans la zone `sd6.com` pour `WinEX.sd6.com`
